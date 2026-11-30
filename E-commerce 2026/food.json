@@ -1,0 +1,28 @@
+{
+  "prodotti": [
+    {
+      "id": "F01",
+      "categoria": "Verdure",
+      "nome": "Pomodori San Marzano (1 kg)",
+      "prezzo": 3.50,
+      "descrizione": "Pomodori freschi coltivati in campo aperto, ideali per sughi.",
+      "specifiche": "Origine: Italia | Biologico: Sì"
+    },
+    {
+      "id": "F02",
+      "categoria": "Macelleria",
+      "nome": "Quarto di Manzo Sceltissimo (5 kg)",
+      "prezzo": 68.00,
+      "descrizione": "Taglio selezionato di bovino adulto frollato 20 giorni.",
+      "specifiche": "Peso: 5 kg | Conservazione: 0-4°C"
+    },
+    {
+      "id": "F03",
+      "categoria": "Ortofrutta",
+      "nome": "Cassetta Verdure Miste di Stagione",
+      "prezzo": 14.90,
+      "descrizione": "Zucchine, melanzane, peperoni e insalata raccolti in giornata.",
+      "specifiche": "Peso netto: 4 kg | Km 0"
+    }
+  ]
+}
