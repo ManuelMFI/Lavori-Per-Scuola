@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogo>
+  <prodotto id="NF01">
+    <categoria>Smartphone</categoria>
+    <nome>Galaxy Pro X 256GB</nome>
+    <prezzo>899.00</prezzo>
+    <descrizione>Display OLED 6.7 pollici, fotocamera 108MP e batteria a lunga durata.</descrizione>
+    <specifiche>RAM: 12GB | 5G | Colore: Nero</specifiche>
+  </prodotto>
+  <prodotto id="NF02">
+    <categoria>Laptop</categoria>
+    <nome>UltraBook Air 15"</nome>
+    <prezzo>1249.50</prezzo>
+    <descrizione>Portatile leggero in alluminio per lavoro e programmazione.</descrizione>
+    <specifiche>CPU: i7 | RAM: 16GB | SSD: 1TB</specifiche>
+  </prodotto>
+  <prodotto id="NF03">
+    <categoria>Motocicli</categoria>
+    <nome>Moto Naked 650cc</nome>
+    <prezzo>7400.00</prezzo>
+    <descrizione>Bicilindrica agile per città e percorsi extraurbani, ABS di serie.</descrizione>
+    <specifiche>Cilindrata: 649cc | Potenza: 70 CV | Euro 5</specifiche>
+  </prodotto>
+  <prodotto id="NF04">
+    <categoria>Autoveicoli</categoria>
+    <nome>Citycar Hybrid 1.0</nome>
+    <prezzo>16500.00</prezzo>
+    <descrizione>Utilitaria 5 porte a bassi consumi con sensori di parcheggio.</descrizione>
+    <specifiche>Alimentazione: Ibrida | Cambio: Manuale</specifiche>
+  </prodotto>
+</catalogo>
