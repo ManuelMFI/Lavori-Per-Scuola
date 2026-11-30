@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MegaStore - E-Commerce Food & Non-Food</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: #f3f4f6; color: #1f2937; }
+
+    /* Header stile E-Commerce */
+    header {
+      background-color: #131921; color: white; padding: 15px 25px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; color: #ff9900; }
+    .filtri button {
+      background: #232f3e; color: white; border: 1px solid #4b5563;
+      padding: 8px 14px; border-radius: 4px; cursor: pointer; margin-right: 5px;
+    }
+    .filtri button:hover, .filtri button.attivo { background: #ff9900; color: #111; border-color: #ff9900; font-weight: bold; }
+    .carrello-badge {
+      background: #ff9900; color: #111; padding: 8px 15px; border-radius: 20px; font-weight: bold;
+    }
+
+    /* Layout principale responsive */
+    .container {
+      max-width: 1300px; margin: 20px auto; padding: 0 15px;
+      display: grid; grid-template-columns: 1fr 360px; gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* Griglia Prodotti */
+    .griglia-prodotti {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: white; border-radius: 8px; padding: 16px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .badge-tipo {
+      display: inline-block; font-size: 0.75rem; font-weight: bold; padding: 3px 8px;
+      border-radius: 4px; margin-bottom: 8px; width: fit-content;
+    }
+    .tipo-food { background: #d1fae5; color: #065f46; }
+    .tipo-nonfood { background: #dbeafe; color: #1e40af; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .card p { font-size: 0.9rem; color: #4b5563; margin-bottom: 8px; }
+    .specifiche { font-size: 0.8rem; background: #f9fafb; padding: 6px; border-radius: 4px; margin-bottom: 12px; }
+    .prezzo { font-size: 1.3rem; font-weight: bold; color: #b12704; margin-bottom: 10px; }
+    .btn-aggiungi {
+      width: 100%; background: #ffd814; border: 1px solid #fcd200; padding: 9px;
+      border-radius: 6px; font-weight: bold; cursor: pointer;
+    }
+    .btn-aggiungi:hover { background: #f7ca00; }
+
+    /* Pannello Carrello (Basket) */
+    .basket-panel {
+      background: white; border-radius: 8px; padding: 18px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08); height: fit-content; position: sticky; top: 20px;
+    }
+    .basket-panel h2 { border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 12px; }
+    .item-carrello {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem;
+    }
+    .btn-rimuovi {
+      background: #ef4444; color: white; border: none; padding: 2px 7px;
+      border-radius: 4px; cursor: pointer; margin-left: 8px;
+    }
+    .totale-box { font-size: 1.2rem; font-weight: bold; margin: 15px 0; text-align: right; }
+
+    /* Form Dati Cliente */
+    .form-cliente input {
+      width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #d1d5db; border-radius: 4px;
+    }
+    .btn-pdf {
+      width: 100%; background: #ffa41c; border: none; padding: 11px; border-radius: 6px;
+      font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 5px;
+    }
+    .btn-pdf:hover { background: #fa8900; }
+
+    /* Area Scontrino (visibile solo in stampa / PDF) */
+    #area-scontrino { display: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #area-scontrino, #area-scontrino * { visibility: visible; }
+      #area-scontrino {
+        display: block; position: absolute; left: 0; top: 0; width: 100%;
+        padding: 30px; font-family: 'Courier New', Courier, monospace;
+      }
+      .scontrino-box { max-width: 600px; margin: 0 auto; border: 1px dashed #000; padding: 20px; }
+      .scontrino-riga { display: flex; justify-content: space-between; margin: 6px 0; }
+      hr { border: none; border-top: 1px dashed #000; margin: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">MegaStore</div>
+    <div class="filtri">
+      <button class="attivo" onclick="filtraProdotti('TUTTI', this)">Tutti i prodotti</button>
+      <button onclick="filtraProdotti('FOOD', this)">Food (JSON)</button>
+      <button onclick="filtraProdotti('NON_FOOD', this)">Non-Food (XML)</button>
+    </div>
+    <div class="carrello-badge">Carrello: <span id="contatore-carrello">0</span> articoli</div>
+  </header>
+
+  <div class="container">
+    <!-- Catalogo -->
+    <main>
+      <div class="griglia-prodotti" id="catalogo"></div>
+    </main>
+
+    <!-- Basket & Checkout -->
+    <aside class="basket-panel">
+      <h2>Il tuo Basket</h2>
+      <div id="lista-carrello"><p>Il carrello è vuoto.</p></div>
+      <div class="totale-box">Totale: € <span id="totale-carrello">0.00</span></div>
+
+      <h3>Dati per Scontrino PDF</h3>
+      <form class="form-cliente" onsubmit="generaScontrinoPDF(event)">
+        <input type="text" id="nome" placeholder="Nome" required>
+        <input type="text" id="cognome" placeholder="Cognome" required>
+        <input type="text" id="codiceFiscale" placeholder="Codice Fiscale" required>
+        <input type="text" id="indirizzo" placeholder="Indirizzo di spedizione" required>
+        <button type="submit" class="btn-pdf">Genera Scontrino PDF</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Contenitore nascosto per la stampa PDF -->
+  <div id="area-scontrino"></div>
+
+  <script>
+    let catalogoCompleto = [];
+    let carrello = [];
+
+    // Avvio caricamento dati tramite XMLHttpRequest()
+    window.onload = function() {
+      caricaFoodJSON();
+      caricaNonFoodXML();
+    };
+
+    // 1. Lettura file JSON remoto tramite XMLHttpRequest()
+    function caricaFoodJSON() {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "food.json", true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          const dati = JSON.parse(xhr.responseText);
+          const prodottiFood = dati.prodotti.map(p => ({
+            id: p.id,
+            tipo: "FOOD",
+            categoria: p.categoria,
+            nome: p.nome,
+            prezzo: parseFloat(p.prezzo),
+            descrizione: p.descrizione,
+            specifiche: p.specifiche
+          }));
+          catalogoCompleto = catalogoCompleto.concat(prodottiFood);
+          mostraProdotti(catalogoCompleto);
+        }
+      };
+      xhr.send();
+    }
+
+    // 2. Lettura file XML remoto tramite XMLHttpRequest()
+    function caricaNonFoodXML() {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "non_food.xml", true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          const xmlDoc = xhr.responseXML;
+          const nodi = xmlDoc.getElementsByTagName("prodotto");
+          const prodottiNonFood = [];
+
+          for (let i = 0; i < nodi.length; i++) {
+            prodottiNonFood.push({
+              id: nodi[i].getAttribute("id"),
+              tipo: "NON_FOOD",
+              categoria: nodi[i].getElementsByTagName("categoria")[0].textContent,
+              nome: nodi[i].getElementsByTagName("nome")[0].textContent,
+              prezzo: parseFloat(nodi[i].getElementsByTagName("prezzo")[0].textContent),
+              descrizione: nodi[i].getElementsByTagName("descrizione")[0].textContent,
+              specifiche: nodi[i].getElementsByTagName("specifiche")[0].textContent
+            });
+          }
+          catalogoCompleto = catalogoCompleto.concat(prodottiNonFood);
+          mostraProdotti(catalogoCompleto);
+        }
+      };
+      xhr.send();
+    }
+
+    // Renderizza le card dei prodotti (adattabile a qualsiasi merce)
+    function mostraProdotti(lista) {
+      const contenitore = document.getElementById("catalogo");
+      contenitore.innerHTML = "";
+
+      lista.forEach(prod => {
+        const classeBadge = prod.tipo === "FOOD" ? "tipo-food" : "tipo-nonfood";
+        const etichettaTipo = prod.tipo === "FOOD" ? "FOOD • " + prod.categoria : "NON-FOOD • " + prod.categoria;
+
+        contenitore.innerHTML += `
+          <div class="card">
+            <div>
+              <span class="badge-tipo ${classeBadge}">${etichettaTipo}</span>
+              <h3>${prod.nome}</h3>
+              <p>${prod.descrizione}</p>
+              <div class="specifiche">${prod.specifiche}</div>
+            </div>
+            <div>
+              <div class="prezzo">€ ${prod.prezzo.toFixed(2)}</div>
+              <button class="btn-aggiungi" onclick="aggiungiAlCarrello('${prod.id}')">Aggiungi al Basket</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Filtro categorie
+    function filtraProdotti(filtro, btn) {
+      document.querySelectorAll(".filtri button").forEach(b => b.classList.remove("attivo"));
+      btn.classList.add("attivo");
+
+      if (filtro === "TUTTI") {
+        mostraProdotti(catalogoCompleto);
+      } else {
+        const filtrati = catalogoCompleto.filter(p => p.tipo === filtro);
+        mostraProdotti(filtrati);
+      }
+    }
+
+    // Gestione Carrello
+    function aggiungiAlCarrello(idProdotto) {
+      const prodotto = catalogoCompleto.find(p => p.id === idProdotto);
+      const esistente = carrello.find(item => item.id === idProdotto);
+
+      if (esistente) {
+        esistente.quantita++;
+      } else {
+        carrello.push({ ...prodotto, quantita: 1 });
+      }
+      aggiornaCarrelloUI();
+    }
+
+    function rimuoviDalCarrello(index) {
+      carrello.splice(index, 1);
+      aggiornaCarrelloUI();
+    }
+
+    function aggiornaCarrelloUI() {
+      const listaEl = document.getElementById("lista-carrello");
+      const totaleEl = document.getElementById("totale-carrello");
+      const contatoreEl = document.getElementById("contatore-carrello");
+
+      if (carrello.length === 0) {
+        listaEl.innerHTML = "<p>Il carrello è vuoto.</p>";
+        totaleEl.textContent = "0.00";
+        contatoreEl.textContent = "0";
+        return;
+      }
+
+      let html = "";
+      let totale = 0;
+      let articoliTotali = 0;
+
+      carrello.forEach((item, index) => {
+        const subtotale = item.prezzo * item.quantita;
+        totale += subtotale;
+        articoliTotali += item.quantita;
+
+        html += `
+          <div class="item-carrello">
+            <div><strong>${item.quantita}x</strong> ${item.nome}</div>
+            <div>
+              € ${subtotale.toFixed(2)}
+              <button class="btn-rimuovi" onclick="rimuoviDalCarrello(${index})">X</button>
+            </div>
+          </div>
+        `;
+      });
+
+      listaEl.innerHTML = html;
+      totaleEl.textContent = totale.toFixed(2);
+      contatoreEl.textContent = articoliTotali;
+    }
+
+    // Generazione scontrino finale e apertura finestra salvataggio PDF
+    function generaScontrinoPDF(event) {
+      event.preventDefault();
+
+      if (carrello.length === 0) {
+        alert("Inserisci almeno un prodotto nel basket prima di generare lo scontrino.");
+        return;
+      }
+
+      const nome = document.getElementById("nome").value;
+      const cognome = document.getElementById("cognome").value;
+      const cf = document.getElementById("codiceFiscale").value.toUpperCase();
+      const indirizzo = document.getElementById("indirizzo").value;
+      const dataOra = new Date().toLocaleString("it-IT");
+
+      let righeProdotti = "";
+      let totale = 0;
+
+      carrello.forEach(item => {
+        const sub = item.prezzo * item.quantita;
+        totale += sub;
+        righeProdotti += `
+          <div class="scontrino-riga">
+            <span>${item.quantita}x ${item.nome} (${item.tipo})</span>
+            <span>€ ${sub.toFixed(2)}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById("area-scontrino").innerHTML = `
+        <div class="scontrino-box">
+          <h2 style="text-align:center;">MEGASTORE S.R.L.</h2>
+          <p style="text-align:center;">Documento Commerciale di Vendita</p>
+          <p style="text-align:center;">Data: ${dataOra}</p>
+          <hr>
+          <p><strong>Cliente:</strong> ${nome} ${cognome}</p>
+          <p><strong>Codice Fiscale:</strong> ${cf}</p>
+          <p><strong>Indirizzo:</strong> ${indirizzo}</p>
+          <hr>
+          ${righeProdotti}
+          <hr>
+          <div class="scontrino-riga" style="font-size:1.2rem; font-weight:bold;">
+            <span>TOTALE COMPLESSIVO</span>
+            <span>€ ${totale.toFixed(2)}</span>
+          </div>
+          <hr>
+          <p style="text-align:center; font-size:0.85rem;">Grazie per il tuo acquisto!</p>
+        </div>
+      `;
+
+      // Avvia la stampa nativa del browser (selezionare "Salva come PDF")
+      window.print();
+    }
+  </script>
+</body>
+</html>
