@@ -1,2 +1,2 @@
 # Lavori-Per-Scuola
-Qui ci sono lavori scolastici di Manuel Manfredi della 4AINF e della 5AINF
+Qui ci sono lavori scolastici di Manuel Manfredi svolti durante la 4AINF & 5AINF
